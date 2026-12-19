@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXOVATE'27 – Pencil Sketch Adventure</title>
+<meta name="claude:search" content="Event website for NEXOVATE'27, a technical symposium. Visitors walk a hand-drawn pencil-sketch character through a 2D side-scrolling world to find events, schedule, registration and contact, or switch to a normal scrolling site. Looks like a sketchbook game on paper. Also called an interactive college fest page or game-style event portfolio.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap">
+<style>
+:root{--paper:#f6f2e9;--ink:#25221e;--soft:#6b645a;--red:#b4472f;--hh:56px;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#23201c;--ink:#eee8da;--soft:#a79f90;--red:#e58a73}}
+:root[data-theme="dark"]{--paper:#23201c;--ink:#eee8da;--soft:#a79f90;--red:#e58a73}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh) + 10px);height:100%}
+body{margin:0;height:100%;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink);font:19px/1.45 'Patrick Hand','Comic Sans MS',cursive;overflow-x:hidden}
+body.play{overflow:hidden}
+h1,h2,h3,.brand{font-family:'Caveat','Segoe Print',cursive;margin:.2em 0;line-height:1.05}
+h2{font-size:2.6rem;text-decoration:underline wavy var(--ink);text-underline-offset:8px;text-decoration-thickness:1.5px}
+h3{font-size:1.6rem}
+a{color:var(--ink)}
+#hd{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:var(--paper);border-bottom:2px solid var(--ink)}
+.brand{font-size:2rem;margin-right:auto}
+#nav{display:flex;gap:14px;overflow-x:auto;max-width:100%}
+#nav a{white-space:nowrap;text-decoration:none;border-bottom:2px dashed var(--soft)}
+.btn{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:6px 16px;cursor:pointer;box-shadow:2px 3px 0 var(--ink);min-height:44px}
+.btn:hover{transform:translate(1px,1px);box-shadow:1px 2px 0 var(--ink)}
+.btn.pri{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#play{position:fixed;left:0;right:0;bottom:0;top:var(--hh)}
+#cv{display:block;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+#loc{position:absolute;top:40px;left:12px;font:1.5rem 'Caveat',cursive;pointer-events:none}
+#hint{position:absolute;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5}
+#pad,#act{display:none;position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;user-select:none;-webkit-user-select:none;touch-action:none}
+#pad{left:14px;grid-template:repeat(3,48px)/repeat(3,48px);gap:2px}
+#pad button,#act{border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-size:20px;border-radius:50%;opacity:.9;touch-action:none}
+#act{right:18px;width:72px;height:72px;font:1.8rem 'Caveat',cursive}
+@media (hover:none),(max-width:820px){#pad{display:grid}#act{display:block}}
+.sheet{background:var(--paper);border:2px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:26px 30px;box-shadow:4px 5px 0 var(--ink)}
+#intro{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--paper) 92%,transparent);overflow:auto;padding:14px}
+#intro .hero{max-width:680px}
+#pm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:4rem 'Caveat',cursive;background:color-mix(in srgb,var(--paper) 70%,transparent);z-index:6}
+#panel{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.4);padding:12px}
+#panel[hidden],[hidden]{display:none!important}
+#panel .sheet{width:min(780px,100%);max-height:calc(100% - 10px);overflow:auto;position:relative}
+.x{position:absolute;top:10px;right:14px;width:auto;padding:0 14px;font-size:18px}#pc h2:first-child{padding-right:90px}
+.hero{text-align:center}
+.hero h1{font-size:clamp(3rem,10vw,5.6rem)}
+.tag{font-size:1.2rem;margin:0}.q{font:1.8rem 'Caveat',cursive;margin:.3em 0}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:14px 0}
+.small{font-size:.9rem;color:var(--soft)}
+.ps{max-width:920px;margin:0 auto;padding:40px 18px}
+#home{padding-top:50px}
+#pro{padding-top:var(--hh)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{border:2px solid var(--ink);border-radius:15px 225px 15px 255px/225px 15px 255px 15px;padding:12px 16px}
+.card h4{margin:0;font:1.5rem 'Caveat',cursive}.card ul{margin:4px 0;padding-left:20px}
+.chip{border:1.5px dashed var(--ink);border-radius:12px;padding:0 8px;font-size:.85rem}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1.5px dashed var(--soft);padding:6px;text-align:left}
+.tw{overflow-x:auto}
+label{display:block;margin:10px 0}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:8px 14px 8px 14px;padding:8px 10px;min-height:44px;margin-top:3px}
+option{background:var(--paper)}
+.err{display:block;color:var(--red);min-height:0}
+.note{font-size:.9rem;color:var(--soft);border-left:3px solid var(--red);padding-left:8px}
+footer{text-align:center;padding:30px 10px 50px;color:var(--soft)}
+@media (max-width:560px){.sheet{padding:22px 16px}#panel .sheet{border-radius:20px 10px 18px 10px}h2{font-size:2.1rem}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body class="play">
+<header id="hd"><span class="brand">NEXOVATE'27</span>
+<nav id="nav" hidden aria-label="Sections"><a href="#home">Home</a><a href="#about">About</a><a href="#events">Events</a><a href="#schedule">Schedule</a><a href="#register">Register</a><a href="#contact">Contact</a></nav>
+<button class="btn" id="pause" aria-label="Pause game">Pause</button>
+<button class="btn" id="mode" aria-label="Switch mode">Website Mode</button></header>
+
+<main id="play">
+<canvas id="cv" tabindex="0" aria-label="Pencil sketch game world. Use WASD or arrow keys to walk and E to interact."></canvas>
+<div id="loc"></div>
+<button class="btn pri" id="hint" hidden></button>
+<div id="pad"><button data-d="u" style="grid-area:1/2" aria-label="Up">▲</button><button data-d="l" style="grid-area:2/1" aria-label="Left">◀</button><button data-d="r" style="grid-area:2/3" aria-label="Right">▶</button><button data-d="d" style="grid-area:3/2" aria-label="Down">▼</button></div>
+<button id="act" aria-label="Interact">E</button>
+<div id="pm" hidden>Paused</div>
+<div id="intro"><div class="sheet hero" id="introc"></div></div>
+</main>
+<main id="pro" hidden></main>
+<div id="panel" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Information panel"><button class="btn x" id="close" aria-label="Close (Esc)" title="Close (Esc)">Esc ✕</button><div id="pc"></div></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const REG_ENDPOINT=""; // Paste a backend URL (JSON POST) to store registrations. Empty = demo mode, nothing is stored.
+/* ===== EDITABLE EVENT DATA ===== */
+const D={
+ about:{overview:"NEXOVATE'27 is a national level symposium by the Department of Computer Science and Design, with technical and non-technical events.",purpose:"[Edit: why this symposium is being held.]",innovation:"[Edit: the technology and innovation themes of the event.]",dept:"Department of Computer Science and Design",assoc:["Computer Science and Design Association","Computer Science and Design Coding Club"],college:"[College Name, City]",perks:["Prizes and certification","Bus facility","Refreshments and food"]},
+ cats:["Technical","Non-Technical"],
+ events:[
+  {t:"Paper Presentation",c:"Technical",d:"Present a paper on a topic of your choice.",r:["Open to any topic of choice","Abstract of 2 paragraphs is needed","Maximum of 7 slides preferred"],p:"1–3 members per team",min:1,max:3,ph:"987654321",rl:"https://drive.google.com/file/d/14fxEGAte8Mg09cmOFveQXZTmvJbxKUlS/view?usp=sharing"},
+  {t:"Code Combat",c:"Technical",d:"Coding contest in C, Java or Python.",r:["Language: C / Java / Python","No internet access","Time constraints will be followed"],p:"2 members per team",min:2,max:2,ph:"987654321",rl:"https://drive.google.com/file/d/1uOuKuJ2B5NkpdsZ_ODTrUbTHqSwulCk5/view?usp=sharing"},
+  {t:"UI Royale",c:"Technical",d:"Design challenge in Figma on an on-the-spot topic.",r:["Tool: Figma","On-the-spot topic","AI usage is prohibited"],p:"1–2 members per team",min:1,max:2,ph:"987654321",rl:"https://drive.google.com/file/d/1Hb9fu2Edg4yl30-AyfFCgj4DPOA3tnjj/view?usp=sharing"},
+  {t:"IPL Auction",c:"Non-Technical",d:"Team auction game: build a squad of 11 players.",r:["Need to finish with 11 players","Max. of 4 overseas players allowed","Min. of 75% of money should be spent"],p:"3–4 members per team",min:3,max:4,ph:"987654321",rl:"https://drive.google.com/file/d/1V2olT5xJjjgc8YZt611fLmx2RPK1mAm3/view?usp=sharing"},
+  {t:"Clever Quest",c:"Non-Technical",d:"Score-based quiz event in two rounds.",r:["Score based evaluation","Round 1: Clue Cracker","Round 2: SEEKSPHERE"],p:"2–3 members per team",min:2,max:3,ph:"987654321",rl:"https://drive.google.com/file/d/1MGlmq5VOGgfh9lcuYBGj_7HzuyOrZB7Q/view?usp=sharing"},
+  {t:"Bluff The Brain",c:"Non-Technical",d:"Score-based clue event across three rounds.",r:["Score based evaluation","3 rounds of evaluation","Clues of various means will be given"],p:"2 members per team",min:2,max:2,ph:"987654321",rl:"https://drive.google.com/file/d/1FIXihxfQYKJ9aE531L7D1vS_uepe0yGJ/view?usp=sharing"}],
+ info:{date:"[NEXOVATE'27 date – to be announced]",venue:"[Venue – to be announced]",deadline:"[Registration deadline – to be announced]"},
+ get sched(){return this.events.map(e=>({time:"[Time]",ev:e.t,s:e.c,v:"[Venue]"}))},
+ news:["[Announcement – NEXOVATE'27 dates and timings to be announced]","Event rules and team sizes shown are NEXOVATE'26 reference details and need confirmation for NEXOVATE'27."],
+ contact:{dept:"Department of Computer Science and Design",fac:"[Faculty Coordinator – name]",email:"[Event email]",phone:"987654321",social:[{n:"Instagram",u:""},{n:"LinkedIn",u:""}]}
+};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lk=(v,p)=>v.startsWith("[")?v:`<a href="${p}${v}">${v}</a>`;
+/* ===== CONTENT (shared by Play and Website mode) ===== */
+const hero=()=>`<h1>NEXOVATE'27</h1><p class="tag">Technical Symposium | Innovation | Creativity</p><p class="small">National Level Symposium by the Department of Computer Science and Design</p><p class="q">"Explore Ideas. Experience Innovation."</p>
+<svg width="90" height="110" viewBox="0 0 90 110" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="45" cy="26" r="13"/><path d="M33 22q12-14 24 0M45 39v32M45 48l-16 14M45 48l17 10M45 71l-12 30M45 71l12 30M62 58l10-34M70 20l4 8M24 44q-8 10 0 24"/><circle cx="49" cy="26" r="1.5" fill="currentColor"/></svg>
+<div class="btns"><button class="btn pri" data-act="start">Start Exploring</button><button class="btn" data-act="events">View Events</button><button class="btn" data-act="reg">Register Now</button></div>
+<p class="small">Hints: W A S D or arrow keys to walk · E to interact · click or tap to move · Esc closes panels</p>`;
+const fld=(n,l,t,a)=>`<label>${l}<input name="${n}" type="${t}" autocomplete="${a}"><small class="err" data-e="${n}"></small></label>`;
+const sec={
+ about:()=>{const A=D.about;return`<h2>About NEXOVATE'27</h2><p><b>Welcome to NEXOVATE'27!</b> ${A.overview}</p><h3>Purpose</h3><p>${A.purpose}</p><h3>Innovation and technology</h3><p>${A.innovation}</p><p><b>Organizing department:</b> ${A.dept}<br><b>Organizing associations:</b> ${A.assoc.join(" &amp; ")}<br><b>College:</b> ${A.college}</p><h3>Event details</h3><p><b>Date:</b> ${D.info.date}<br><b>Venue:</b> ${D.info.venue}<br><b>Registration deadline:</b> ${D.info.deadline}</p><h3>Facilities and benefits</h3><ul>${A.perks.map(p=>`<li>${p}</li>`).join("")}</ul><p class="note">Event details come from the NEXOVATE'26 reference site and need confirmation for NEXOVATE'27.</p>`},
+ events:()=>`<h2>Events</h2><p class="note">Event details are taken from the NEXOVATE'26 reference site and need confirmation for NEXOVATE'27. Edit them in the D.events object.</p>`+D.cats.map(c=>`<h3>${c} Events</h3><div class="grid">`+D.events.filter(e=>e.c==c).map(e=>`<article class="card"><h4>${e.t}</h4><span class="chip">${e.c}</span><p>${e.d}</p><b>Rules and guidelines</b><ul>${e.r.map(r=>`<li>${r}</li>`).join("")}</ul><p>Team size: ${e.p}<br>Queries: <a href="tel:+91${e.ph}">${e.ph}</a></p><p><a href="${e.rl}" target="_blank" rel="noopener">Full rules (NEXOVATE'26 PDF)</a></p><button class="btn" data-act="reg" data-ev="${e.t}">Register</button></article>`).join("")+`</div>`).join(""),
+ schedule:()=>`<h2>Schedule</h2><p><b>Date:</b> ${D.info.date}<br><b>Venue:</b> ${D.info.venue}<br><b>Registration deadline:</b> ${D.info.deadline}</p><div class="tw"><table><tr><th>Time</th><th>Event</th><th>Session</th><th>Venue</th></tr>${D.sched.map(r=>`<tr><td>${r.time}</td><td>${r.ev}</td><td>${r.s}</td><td>${r.v}</td></tr>`).join("")}</table></div><h3>Announcements</h3><ul>${D.news.map(n=>`<li>${n}</li>`).join("")}</ul>`,
+ reg:()=>`<h2>Register</h2><p class="note">${REG_ENDPOINT?"Registrations are sent to the configured backend.":"Demonstration form: no backend is connected, so submissions are not stored or sent anywhere."}</p>
+<form id="rf" novalidate>${fld("name","Participant Name","text","name")}${fld("college","Institute Name","text","organization")}${fld("dept","Department","text","off")}
+<label>Year of Study<select name="year"><option value="">Select…</option>${["1st","2nd","3rd","4th","PG"].map(y=>`<option>${y}</option>`).join("")}</select><small class="err" data-e="year"></small></label>
+${fld("email","Email","email","email")}${fld("mobile","Mobile Number","tel","tel")}
+<label>Selected Event<select name="event" id="f_ev"><option value="">Select…</option>${D.events.map(e=>`<option>${e.t}</option>`).join("")}</select><small class="err" data-e="event"></small></label>
+<label>Participation<select name="part"><option>Individual</option><option>Team</option></select></label><p class="small" id="hs"></p>
+<div id="tb" hidden>${fld("team","Team Name","text","off")}<div id="tm"></div><button type="button" class="btn" id="addm">+ Add team member</button><small class="err" data-e="members"></small></div>
+<p><button class="btn pri" type="submit">Register</button></p><p class="err" id="ferr"></p></form>`,
+ contact:()=>{const c=D.contact;return`<h2>Contact</h2><p><b>Organizing department:</b> ${c.dept}</p><p><b>Faculty coordinator:</b> ${c.fac}</p><p><b>Event coordinators (queries):</b></p><ul>${D.events.map(e=>`<li>${e.t}: <a href="tel:+91${e.ph}">${e.ph}</a></li>`).join("")}</ul><p class="note">Numbers are from the NEXOVATE'26 reference site; confirm them for NEXOVATE'27.</p><p><b>Email:</b> ${lk(c.email,"mailto:")}<br><b>Phone:</b> ${lk(c.phone,"tel:")}</p><p><b>Social:</b> ${c.social.map(s=>s.u?`<a href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`:`[${s.n} link]`).join(" · ")}</p>`}
+};
+/* ===== REGISTRATION FORM ===== */
+function initForm(){
+ const f=$("rf");if(!f)return;let n=0;
+ f.elements.part.onchange=()=>{$("tb").hidden=f.elements.part.value!=="Team"};
+ const sync=()=>{const s=D.events.find(x=>x.t===f.elements.event.value),ps=f.elements.part;if(!s){$("hs").textContent="";return}ps.innerHTML=(s.min<=1?"<option>Individual</option>":"")+(s.max>1?"<option>Team</option>":"");n=0;$("tm").innerHTML="";$("tb").hidden=ps.value!=="Team";$("hs").textContent=`${s.t}: ${s.p}.`};
+ f.elements.event.onchange=sync;
+ $("addm").onclick=()=>{if(n>=Math.max(0,((D.events.find(x=>x.t===f.elements.event.value)||{}).max||5)-1))return;n++;$("tm").insertAdjacentHTML("beforeend",`<label>Team member ${n}<input name="member" autocomplete="off"></label>`)};
+ f.onsubmit=async ev=>{ev.preventDefault();
+  const g=k=>f.elements[k].value.trim(),e={},team=g("part")==="Team",mem=[...f.querySelectorAll("[name=member]")].map(i=>i.value.trim()).filter(Boolean);
+  const mob=g("mobile").replace(/[\s-]/g,"").replace(/^(\+91|0)/,"");
+  if(g("name").length<2)e.name="Enter your full name.";
+  if(!g("college"))e.college="Enter your institute name.";
+  if(!g("dept"))e.dept="Enter your department.";
+  if(!g("year"))e.year="Select your year of study.";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(g("email")))e.email="Enter a valid email, like name@college.edu.";
+  if(!/^[6-9]\d{9}$/.test(mob))e.mobile="Enter a 10-digit mobile number.";
+  if(!g("event"))e.event="Select an event.";
+  if(team&&!g("team"))e.team="Enter a team name.";
+  const sel=D.events.find(x=>x.t===g("event"));if(team&&sel&&(1+mem.length<sel.min||1+mem.length>sel.max))e.members=`${sel.t} needs ${sel.p} (you are member 1). Add team members to match.`;
+  f.querySelectorAll(".err[data-e]").forEach(x=>x.textContent="");
+  for(const k in e)f.querySelector(`[data-e=${k}]`).textContent=e[k];
+  const first=Object.keys(e)[0];if(first){(f.elements[first]||f.querySelector("[name=member]")||$("addm")).focus();return}
+  const data={name:g("name"),college:g("college"),dept:g("dept"),year:g("year"),email:g("email"),mobile:mob,event:g("event"),participation:g("part"),team:team?{name:g("team"),members:mem}:null};
+  let stored=false;
+  if(REG_ENDPOINT){try{const r=await fetch(REG_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});if(!r.ok)throw 0;stored=true}catch(_){$("ferr").textContent="The registration could not be sent. Check your connection and try again.";return}}
+  f.outerHTML=`<div class="sheet"><h3>${stored?"You're registered!":"Demo registration complete"}</h3><p>${esc(data.name)}, ${stored?"your registration for":"this is how your registration for"} <b>${esc(data.event)}</b> ${stored?"was saved.":"would look."}</p>${stored?"":`<p class="note">Demo mode: nothing was stored or sent. Connect a backend in REG_ENDPOINT to save registrations.</p>`}</div>`;
+ };
+}
+/* ===== MODES, PANELS ===== */
+let mode="play",started=false,paused=false,lastFocus=null;
+const hh=()=>document.documentElement.style.setProperty("--hh",$("hd").offsetHeight+"px");
+function open(id,ev){lastFocus=document.activeElement;keys={};pad={};$("pc").innerHTML=sec[id]();$("panel").hidden=false;$("close").focus();if(id==="reg"){initForm();if(ev){$("f_ev").value=ev;$("f_ev").dispatchEvent(new Event("change"))}}}
+function closeP(){if($("panel").hidden)return;$("panel").hidden=true;$("pc").innerHTML="";mode==="play"?cv.focus({preventScroll:true}):lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function setMode(m){mode=m;closeP();document.body.className=m;$("play").hidden=m!=="play";$("pro").hidden=m==="play";$("nav").hidden=m==="play";$("pause").hidden=m!=="play";
+ $("mode").textContent=m==="play"?"Website Mode":"Play Mode";
+ if(m==="pro"){$("pro").innerHTML=`<section id="home" class="ps">${`<div class="hero">${hero()}</div>`}</section><section id="about" class="ps">${sec.about()}</section><section id="events" class="ps">${sec.events()}</section><section id="schedule" class="ps">${sec.schedule()}</section><section id="register" class="ps">${sec.reg()}</section><section id="contact" class="ps">${sec.contact()}</section><footer>NEXOVATE'27 · Explore Ideas. Experience Innovation.</footer>`;initForm();scrollTo(0,0)}
+ else{$("pro").innerHTML="";requestAnimationFrame(()=>{hh();resize();cam=Math.max(0,Math.min(W-vw,P.x-vw/2))})}
+ hh()}
+$("mode").onclick=()=>setMode(mode==="play"?"pro":"play");
+$("pause").onclick=()=>{paused=!paused;$("pm").hidden=!paused;$("pause").textContent=paused?"Resume":"Pause"};
+$("close").onclick=closeP;$("panel").onclick=e=>{if(e.target===$("panel"))closeP()};
+$("introc").innerHTML=hero();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,ev=b.dataset.ev;
+ if(a==="start"){if(mode==="pro")setMode("play");$("intro").hidden=true;started=true;cv.focus({preventScroll:true})}
+ else if(mode==="play"){$("intro").hidden=true;started=true;open(a==="reg"?"reg":"events",ev)}
+ else{$(a==="reg"?"register":"events").scrollIntoView();if(ev)setTimeout(()=>{$("f_ev").value=ev;$("f_ev").dispatchEvent(new Event("change"))},0)}});
+/* ===== GAME ===== */
+const cv=$("cv"),ctx=cv.getContext("2d"),W=3400,H=450,GY=300;
+let sc=1,vw=600,oy=0,dpr=1,cw=0,cam=0,INK,PAPER,RED,keys={},pad={},tg=null,near=null,t0=0;
+let pend=null,stuck=0;
+const P={x:130,y:360,dir:1,ph:0,mv:false};
+const TREES=[{x:620,y:380},{x:1210,y:350},{x:1800,y:392},{x:2420,y:360},{x:3050,y:385}];
+function theme(){const s=getComputedStyle(document.documentElement);INK=s.getPropertyValue("--ink").trim();PAPER=s.getPropertyValue("--paper").trim();RED=s.getPropertyValue("--red").trim()}
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",theme);
+function resize(){const r=$("play").getBoundingClientRect();dpr=devicePixelRatio||1;cw=r.width;cv.width=r.width*dpr;cv.height=r.height*dpr;cv.style.width=r.width+"px";cv.style.height=r.height+"px";sc=Math.min(r.height/H,r.width/420);vw=r.width/sc;oy=(r.height-H*sc)/2;theme()}
+addEventListener("resize",()=>{hh();if(mode==="play")resize()});
+let seed=1;const R=()=>(seed=seed*16807%2147483647)/2147483647-.5,S=n=>{seed=n*7919+13};
+function L(a,b,c,d,j=1.3){ctx.beginPath();ctx.moveTo(a+R()*j,b+R()*j);ctx.quadraticCurveTo((a+c)/2+R()*j*2,(b+d)/2+R()*j*2,c+R()*j,d+R()*j);ctx.stroke()}
+function poly(p){ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle=PAPER;ctx.fill();p.forEach((q,i)=>{const n=p[(i+1)%p.length];L(q[0],q[1],n[0],n[1])})}
+const B=(x,y,w,h)=>poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]]);
+function Ha(x,y,w,h,g=7){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.globalAlpha=.3;for(let i=-h;i<w;i+=g)L(x+i,y+h,x+i+h,y,.6);ctx.restore()}
+function T(s,x,y,z=24){ctx.font=z+"px Caveat,cursive";ctx.fillStyle=INK;ctx.textAlign="center";ctx.fillText(s,x,y)}
+function tree(x,y){S(x);const s=1.2;L(x-3,y,x-3,y-30*s);L(x+3,y,x+3,y-30*s);ctx.beginPath();for(let a=0;a<6.5;a+=.5)ctx.lineTo(x+Math.cos(a)*(26+R()*5),y-30*s-18+Math.sin(a)*(24+R()*4));ctx.closePath();ctx.fillStyle=PAPER;ctx.fill();ctx.stroke();Ha(x-20,y-60,30,30,6)}
+function flag(x,y){L(x,y,x,y-30);poly([[x,y-30],[x+22,y-24],[x,y-18]])}
+const LOCS=[
+ {id:"about",k:"H",n:"HOME",x:380,verb:"Explore NEXOVATE'27",draw(x){B(x-90,210,180,90);poly([[x-105,210],[x,150],[x+105,210]]);Ha(x-60,175,120,35);B(x-18,250,36,50);Ha(x-18,250,36,50,5);B(x-72,228,30,28);B(x+42,228,30,28);L(x-57,228,x-57,256);L(x+57,228,x+57,256);flag(x,150);B(x-80,96,160,36);T("NEXOVATE'27",x,124,28)}},
+ {id:"events",k:"E",n:"EVENTS",x:1000,verb:"View Events",draw(x){poly([[x-120,300],[x,185],[x+120,300]]);L(x,185,x-60,300);L(x,185,x+60,300);Ha(x-40,230,80,70,8);poly([[x-28,300],[x,240],[x+28,300]]);flag(x,185);B(x-48,120,96,30);T("EVENTS",x,143,26);L(x-150,215,x+150,215);for(let i=-140;i<140;i+=28)poly([[x+i,215],[x+i+12,215],[x+i+6,232]]);B(x+130,272,64,6);L(x+138,278,x+138,300);L(x+186,278,x+186,300)}},
+ {id:"schedule",k:"S",n:"SCHEDULE",x:1620,verb:"Read the Notice Board",draw(x){L(x-70,200,x-70,300);L(x+70,200,x+70,300);B(x-88,180,176,92);B(x-74,194,40,30);B(x-26,194,36,22);B(x+18,194,56,34);B(x-72,232,50,26);for(let i=0;i<3;i++){L(x-68,202+i*6,x-40,202+i*6);L(x+22,202+i*6,x+68,202+i*6)}ctx.beginPath();ctx.arc(x,140,22,0,7);ctx.fillStyle=PAPER;ctx.fill();ctx.stroke();L(x,140,x,126);L(x,140,x+10,146);B(x-56,86,112,30);T("SCHEDULE",x,109,26)}},
+ {id:"reg",k:"R",n:"REGISTRATION",x:2300,verb:"Register",draw(x){B(x-88,186,176,28);for(let i=-80;i<88;i+=22)L(x+i,186,x+i,214);L(x-80,214,x-80,300);L(x+80,214,x+80,300);B(x-76,256,152,44);Ha(x-76,256,152,44);B(x-34,236,38,20);L(x-44,256,x+14,256);B(x+22,247,34,9);T("REGISTRATION",x,175,24)}},
+ {id:"contact",k:"C",n:"CONTACT",x:3000,verb:"Meet the Organizers",draw(x){B(x-36,188,72,9);B(x-30,197,60,103);B(x-20,208,40,48);Ha(x-20,208,40,48,5);ctx.beginPath();ctx.arc(x,276,5,0,7);ctx.stroke();B(x+58,256,28,44);L(x+62,264,x+82,264);B(x-100,258,30,6);B(x-90,150,80,0.1);T("CONTACT",x,170,26)}}
+];
+function hit(x,y){return TREES.some(o=>Math.abs(x-o.x)<16&&y>o.y-12&&y<o.y+6)}
+function step(dt){
+ let mx=(keys.r||pad.r?1:0)-(keys.l||pad.l?1:0),my=(keys.d||pad.d?1:0)-(keys.u||pad.u?1:0);
+ if(mx||my){tg=null;pend=null}else if(tg){const dx=tg.x-P.x,dy=tg.y-P.y,d=Math.hypot(dx,dy);if(d<5){tg=null;if(pend){const p=pend;pend=null;open(p.id)}}else{mx=dx/d;my=dy/d}}
+ const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
+ const ox=P.x,oy2=P.y,nx=P.x+mx*150*dt,ny=P.y+my*110*dt;
+ if(!hit(nx,P.y))P.x=Math.max(30,Math.min(W-30,nx));else if(mx){const o=TREES.find(o=>Math.abs(nx-o.x)<16&&P.y>o.y-12&&P.y<o.y+6);if(o){const s=P.y<o.y-3?-1:1;if(!hit(P.x,P.y+s*110*dt))P.y=Math.max(GY+14,Math.min(425,P.y+s*110*dt))}}
+ if(!hit(P.x,ny))P.y=Math.max(GY+14,Math.min(425,ny));
+ P.mv=Math.abs(P.x-ox)+Math.abs(P.y-oy2)>.05;stuck=P.mv?0:stuck+dt;if(tg&&stuck>.3){tg=null;pend=null}if(mx)P.dir=mx>0?1:-1;if(P.mv)P.ph+=dt*11;
+ cam+=(Math.max(0,Math.min(W-vw,P.x-vw/2))-cam)*Math.min(1,dt*6);
+ const n=LOCS.find(l=>Math.abs(P.x-l.x)<90);
+ if(n!==near){near=n}
+ const lk2=LOCS.reduce((a,b)=>Math.abs(b.x-P.x)<Math.abs(a.x-P.x)?b:a);$("loc").textContent=Math.abs(lk2.x-P.x)<260?"📍 "+lk2.n:"📍 Wandering the sketchbook";
+ const hint=$("hint"),show=near&&!locked();hint.hidden=!show;if(show)hint.textContent=(matchMedia("(hover:none)").matches?"Tap to ":"Press E to ")+near.verb;
+}
+const locked=()=>paused||!$("panel").hidden||!$("intro").hidden||mode!=="play";
+function drawP(t){const x=P.x,y=P.y,sw=P.mv?Math.sin(P.ph)*6:0,bob=P.mv?Math.abs(Math.sin(P.ph))*-2:Math.sin(t*3)*1,d=P.dir;S(5);ctx.lineWidth=2.2;
+ ctx.save();ctx.globalAlpha=.25;ctx.beginPath();ctx.ellipse(x,y+1,14,4,0,0,7);ctx.fillStyle=INK;ctx.fill();ctx.restore();
+ L(x,y-18+bob,x-5+sw,y);L(x,y-18+bob,x+5-sw,y);L(x,y-36+bob,x,y-18+bob);L(x,y-31+bob,x+d*8+sw*.6,y-22+bob);L(x,y-31+bob,x-d*8-sw*.6,y-22+bob);
+ B(x-d*10-3,y-34+bob,6,14);ctx.beginPath();ctx.arc(x,y-44+bob,8,0,7);ctx.fillStyle=PAPER;ctx.fill();ctx.stroke();L(x-8,y-47+bob,x+d*11,y-47+bob);ctx.beginPath();ctx.arc(x+d*3,y-44+bob,1.2,0,7);ctx.fillStyle=INK;ctx.fill();ctx.lineWidth=1.6}
+function draw(ts){const t=ts/1000;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.translate(0,oy);ctx.scale(sc,sc);ctx.translate(-cam,0);ctx.strokeStyle=INK;ctx.lineWidth=1.7;ctx.lineCap="round";ctx.lineJoin="round";
+ const x0=Math.floor(cam/60)*60-60,x1=cam+vw+60;
+ ctx.globalAlpha=.4;S(3);ctx.beginPath();for(let x=x0;x<x1;x+=30)ctx.lineTo(x,GY-24-24*Math.sin((x-cam*.5)/110));ctx.stroke();
+ for(let i=0;i<8;i++){const cx=i*460+60-cam*.3+cam;S(i+40);ctx.beginPath();for(let a=0;a<6.4;a+=.6)ctx.lineTo(cx+Math.cos(a)*(36+R()*3),60+(i%3)*14+Math.sin(a)*(13+R()*2));ctx.stroke()}ctx.globalAlpha=1;
+ S(9);for(let x=x0;x<x1;x+=60)L(x,GY,x+60,GY);
+ ctx.globalAlpha=.55;for(let x=x0;x<x1;x+=50){S(x);L(x,372,x+26,372,.8)}ctx.globalAlpha=1;
+ for(let x=x0;x<x1;x+=90){S(x+3);const gy=GY+12+(x%7)*14;L(x,gy,x+3,gy-8,.5);L(x+6,gy,x+3,gy-8,.5);L(x+9,gy,x+11,gy-6,.5)}
+ S(77);L(100,GY,100,250);B(60,226,80,26);T("START →",100,246,22);
+ for(const l of LOCS)if(l.x>cam-200&&l.x<cam+vw+200){S(l.x);l.draw(l.x)}
+ const dr=TREES.filter(o=>o.x>cam-80&&o.x<cam+vw+80).map(o=>({y:o.y,f:()=>tree(o.x,o.y)}));dr.push({y:P.y,f:()=>drawP(t)});dr.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+ if(near&&!locked()){ctx.fillStyle=RED;T("✎",near.x,80,30)}
+ if(tg){ctx.strokeStyle=RED;L(tg.x-5,tg.y-5,tg.x+5,tg.y+5);L(tg.x+5,tg.y-5,tg.x-5,tg.y+5)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.strokeStyle=INK;ctx.lineWidth=2;seed=5;const mw=Math.min(260,cw-40),mx=(cw-mw)/2,my=18;L(mx,my,mx+mw,my,.5);
+ LOCS.forEach(l=>{const x=mx+l.x/W*mw;ctx.beginPath();ctx.arc(x,my,5,0,7);ctx.fillStyle=l===near?RED:PAPER;ctx.fill();ctx.stroke();ctx.fillStyle=INK;ctx.font="13px 'Patrick Hand',sans-serif";ctx.textAlign="center";ctx.fillText(l.k,x,my+19)});
+ ctx.beginPath();ctx.arc(mx+P.x/W*mw,my,3.5,0,7);ctx.fillStyle=INK;ctx.fill()}
+function loop(ts){const dt=Math.min(.05,(ts-t0)/1000||0);t0=ts;if(mode==="play"&&cw){if(!locked())step(dt);draw(ts)}requestAnimationFrame(loop)}
+/* input */
+const interact=()=>{if(!locked()&&near)open(near.id)};
+const KM={keyw:"u",arrowup:"u",keya:"l",arrowleft:"l",keys:"d",arrowdown:"d",keyd:"r",arrowright:"r"};
+const dirKey=e=>KM[(e.code||"").toLowerCase()]||KM[(e.key||"").toLowerCase()];
+addEventListener("keydown",e=>{
+ if(e.key==="Escape"){closeP();return}
+ if(mode!=="play"||!$("panel").hidden||!$("intro").hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+ const d=dirKey(e);
+ if(d){e.preventDefault();keys[d]=1;tg=null;pend=null;return}
+ if(e.code==="KeyP"){if(!e.repeat)$("pause").click();return}
+ if(e.code==="KeyE"||(e.key==="Enter"&&document.activeElement===document.body)){e.preventDefault();if(!e.repeat)interact()}},true);
+addEventListener("keyup",e=>{const d=dirKey(e);if(d)keys[d]=0},true);
+const clearIn=()=>{keys={};pad={}};
+addEventListener("blur",clearIn);document.addEventListener("visibilitychange",clearIn);
+$("hint").onclick=interact;
+$("act").addEventListener("pointerdown",e=>{e.preventDefault();interact()});
+let drag=false;
+const aim=e=>{const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/sc+cam,wy=(e.clientY-r.top-oy)/sc;pend=null;
+ const l=wy<GY+10&&LOCS.find(l=>Math.abs(wx-l.x)<120);
+ if(l){tg={x:l.x,y:350};pend=l}else tg={x:Math.max(30,Math.min(W-30,wx)),y:Math.max(GY+14,Math.min(425,wy))}};
+cv.addEventListener("pointerdown",e=>{cv.focus({preventScroll:true});if(locked())return;drag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}aim(e)});
+cv.addEventListener("pointermove",e=>{if(drag&&!locked()){const r=cv.getBoundingClientRect();if((e.clientY-r.top-oy)/sc>=GY+10)aim(e)}});
+["pointerup","pointercancel"].forEach(n=>cv.addEventListener(n,()=>{drag=false}));
+document.querySelectorAll("#pad button").forEach(b=>{const d=b.dataset.d;b.addEventListener("pointerdown",e=>{e.preventDefault();tg=null;pend=null;pad[d]=1;try{b.setPointerCapture(e.pointerId)}catch(_){}});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>{pad[d]=0}));b.addEventListener("contextmenu",e=>e.preventDefault())});
+setMode("play");$("intro").hidden=false;resize();cam=0;requestAnimationFrame(loop);
+document.fonts&&document.fonts.ready.then(()=>{hh();if(mode==="play")resize()});
+</script>
+</body>
+</html>
